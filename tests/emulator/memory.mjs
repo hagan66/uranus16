@@ -4,7 +4,7 @@
 // The .syms are fm1-dock/build/modules/uranus88/module.syms of the builds that made the files (a build can be made again: the same bytes), for what the synth
 // has in its memory, all 256 slots of it, is read out of the emulator's RAM. Sounds are saved with OLD in 1 to 128, above 128, in both or nowhere; NEW starts
 // on that, and every sound has to be there in its slot, with the list that belongs to it. Then NEW's own first SAVE, above 128, with the power cut at every
-// stage of it; OLD on what NEW saved, and back; what PLAY plays; and the editor's Get the 100 new sounds (after web/build.sh and tests/editor/run.sh: its page
+// stage of it; OLD on what NEW saved, and back; what PLAY plays; and the editor's button for the new list (after web/build.sh and tests/editor/run.sh: its page
 // in Chrome is asked what it would send to this FM-1, and that is sent to the real firmware).
 import { execFileSync } from "node:child_process";
 import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -32,8 +32,8 @@ function under(from, fw) {                          // the program of fw under t
 }
 const SAVED = 0x70000, flashIs = f => readFileSync(dir + f).subarray(SAVED);
 
-const O = run(OLD, "old.bin"), N = run(NEW, "new.bin"), free = (s, i) => s.name === "USER " + i;
-ck(!N.newList === false && O.s[1].name !== N.s[1].name && N.s.slice(1, 101).every((s, i) => !free(s, i + 1)) && N.s.slice(101).every((s, i) => free(s, i + 101)), `nothing saved: ${O.s[1].name} in 1.1, and the new list of 100, from ${N.s[1].name} to ${N.s[100].name}`);
+const O = run(OLD, "old.bin"), N = run(NEW, "new.bin"), free = (s, i) => s.name === "USER " + i, LIST = N.s.findIndex((s, i) => i && free(s, i)) - 1;      // (as many as the new list has)
+ck(!N.newList === false && O.s[1].name !== N.s[1].name && LIST >= 100 && N.s.slice(LIST + 1).every((s, i) => free(s, i + LIST + 1)), `nothing saved: ${O.s[1].name} in 1.1, and the new list of ${LIST}, from ${N.s[1].name} to ${N.s[LIST].name}`);
 
 for (const where of [[3], [200], [3, 200], [86, 129], [255, 81]]) {
   const f = "a" + where.join("_") + ".bin"; let was; where.forEach(s => { was = run(OLD, f, save(T, s, "MINE " + s, 30 + s % 50), DONE); });
@@ -65,5 +65,5 @@ const n = run(NEW, "n.bin", save(T, 200, "MINE 200", 44), DONE), n2 = run(NEW, "
   console.log(execFileSync("python3", ["tests/editor/backup.py", "real", dir], { cwd: root }).toString().split("\n").filter(l => l.startsWith("FAIL") || l.startsWith("     ")).join("\n"));
   let t = T; const sent = JSON.parse(readFileSync(dir + "sent.json", "utf8")).map(f => { const p = FM1Bank.parse(Uint8Array.from(f)), at = t; t += p && p.cmd === 0x26 && p.d[0] === 0x45 ? 2500 : 40; return [at, f]; });
   const l = run(NEW, g, "", t + 2000, sent), is = run(NEW, g), no = l.usb.filter((x, i, a) => x.cmd === 0x26 && x.d[0] && a[i - 1]?.seq !== x.seq).length; console.log(`     ${sent.length} messages, ${b.length} banks there, ${no} refused`);
-  ck(!was.newList && is.newList && is.s.every((s, i) => !i || (i === 101 ? same(s, was.s[3]) : i === 200 ? same(s, was.s[200]) : same(s, N.s[i]))), "Get the 100 new sounds, on the real firmware: the new list, the one of one's own from 3 in 101 (" + is.s[101].name + ") and the one in 200 (" + is.s[200].name + ")"); }
+  ck(!was.newList && is.newList && is.s.every((s, i) => !i || (i === LIST + 1 ? same(s, was.s[3]) : i === 200 ? same(s, was.s[200]) : same(s, N.s[i]))), "the editor's button for the new list, on the real firmware: the list, the one of one's own from 3 in " + (LIST + 1) + " (" + is.s[LIST + 1].name + ") and the one in 200 (" + is.s[200].name + ")"); }
 console.log(bad ? "FAILED" : "KLART"); process.exit(bad ? 1 : 0);
