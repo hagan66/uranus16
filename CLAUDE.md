@@ -107,6 +107,13 @@ with every version since 1.0 and needs nothing of the firmware. A `.hbk` is fm1-
 - ENV-3 as the filter's envelope (1.2) is a value of its own, `P_VCFE3` with CC 92, but on the screen and in the editor it is the fourth choice of ENV in VCF MODULATION (`env_knob`, `knob_max`; `VCFE3` in `editor.html`).
   `P_VCFENV` is set to ENV-1 beside it, for older versions, and CC 85 turns it off: so 92 always comes after 85. One SAVE on a 1.1 drops it **from every sound**, since the whole store is written with 1.1's ten values: both READMEs say to back up before going back.
 
+## The phrases, from 1.2 (`jp_phr` in uranus88.c, `ph_step` in jp_engine.h, `jp_phrases.h`)
+- PLAY plays the phrase of the sound that is chosen, found by its **name** (`phr_of`), until there is a sequence of one's own: another than the one that is there from the start (`SEQ0`), recorded or sent (`seq_mine`). LENGTH past 16 is
+  SOUND, one click back is one's own as it was. The choice by hand is two bits in `G_KIT` (4 SOUND, 8 one's own; 0: by what the sequence is), since the settings' 240 bytes are all used. Nothing else of a phrase is stored, and nothing writes into a sequence.
+- Another sound takes over at the next bar of the drums' clock. PLAY held locks the sound and its phrase. PLAY and OCT move a phrase only while its sound is chosen. TEMPO is never changed by a phrase; GATE does not work on it. REC shows and plays the tracks.
+- The editor's Rhythm tab always plays its own sequence (`jp_play` in `web/wasm.c`). A new FM-1 that is asked for its sequence (Get, a backup) answers with `SEQ0`, not with the phrase.
+- Tests: `tests/phrase.c` (with four phrases of its own, and all the factory's with `-DREAL_PHRASES`), and `tests/emulator/memory.mjs`, which also starts a finished file on the memory that 1.1 left, cuts the power in the first SAVE, and sends the real firmware what the editor's **Get the 100 new sounds** would (about ten minutes; run it on every released file).
+
 ## What the owner has decided
 - **The whole list is new in 1.2: 100 sounds from the 1980s**, mixed and the strongest first, since a new user listens from 1 and up, and each with a phrase of its own on PLAY, which impresses somebody who does not play well (2 January 2027). Few *effect* sounds.
 - Of the three EYES sounds only EYES BASS stays (sound 81). EYES HIT and EYES BLIP do not come back.

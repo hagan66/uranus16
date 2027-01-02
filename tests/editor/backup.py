@@ -1,9 +1,10 @@
 # The FM-1's own sounds in a file, and back. The FM-1 is fm1-dock's simulated one (docs/demo.js), which answers the bank commands
 # as its dock.c does; the files are checked with fm1-dock's own tools/hbdeploy.py. In parts that can go at the same time:
 #   backup.py (the file, back up, put back)    backup.py lost (what gets lost, or is pressed, on the way)    backup.py store (what 1.1 keeps beside the banks)    backup.py beats (the drum patterns and the sequence, from 1.2)    backup.py new (Get the 100 new sounds)    backup.py cut (the same, cut off; cut 1, 2 or 3: at that bank)
+#   backup.py real DIR (what the page sends for Get the 100 new sounds to an FM-1 with the banks in DIR/banks.json, into DIR/sent.json: for tests/emulator/memory.mjs)
 import datetime,functools,http.server,json,os,struct,sys,threading,zlib
 from playwright.sync_api import sync_playwright
-PART=(sys.argv[1:] or ['backup'])[0]; LOST=PART=='lost'; STORE=PART in ('store','cut'); CUT=[int(k) for k in sys.argv[2:]] or [1,2,3]; PORT=8126+[0,1,2,3,8][['backup','lost','store','beats','new'].index(PART)] if PART!='cut' else 8130+CUT[0]; T='build/editor/%s-'%''.join(sys.argv[1:] or ['backup'])      # (a port and files of its own)
+PART=(sys.argv[1:] or ['backup'])[0]; LOST=PART=='lost'; STORE=PART in ('store','cut'); CUT=PART=='cut' and [int(k) for k in sys.argv[2:]] or [1,2,3]; PORT=8126+[0,1,2,3,8,9][['backup','lost','store','beats','new','real'].index(PART)] if PART!='cut' else 8130+CUT[0]; T='build/editor/%s-'%(PART if PART=='real' else ''.join(sys.argv[1:] or ['backup']))      # (a port and files of its own)
 DOCK=os.environ.get('FM1_DOCK','fm1-dock'); sys.path.insert(0,DOCK+'/tools'); import hbdeploy as hb
 class H(http.server.SimpleHTTPRequestHandler):
     def translate_path(self,p): return DOCK+p[5:].split('?')[0] if p.startswith('/dock/') else super().translate_path(p)
@@ -170,6 +171,9 @@ with sync_playwright() as p:
         for t,js in (('ordern att skriva','window.onCmd=(r,d)=>!(r.cmd===0x26&&r.d[0]===0x45&&++nr===1)'),('svaret på den','window.eatReply=(c,p)=>c===0x26&&p[1]===0x45&&++nr===1')):
             g=lossy(js,(0,A2)); save(g,lambda:give(g,hbk((0,A)))); g.click('#fgo'); g.wait_for_timeout(100); idle(g); ck(on(g)=={0:A} and 'Restored' in st(g),'%s tappas: %s'%(t,st(g))); g.context.close()
         g=unit(ON,(0,A2)); g.click('#midi'); g.wait_for_timeout(200); g.evaluate('()=>{window.ccs=0;const rx=dev.rx.bind(dev);dev.rx=d=>{if(d[0]===0xB0&&d[1]!==119)ccs++;rx(d)}}'); save(g,lambda:give(g,hbk((0,A)))); g.click('#fgo'); g.wait_for_timeout(100); idle(g); g.wait_for_timeout(100); ck(on(g)[0]==A and g.evaluate('ccs')>=50 and not g.evaluate('other.length'),'ansluten: ljudet i editorn skickas igen efteråt, synten bredvid får inget'); g.context.close()
+    if PART=='real':
+        g=beat(*json.load(open(sys.argv[2]+'/banks.json'))); g.evaluate('()=>{const s=dev.output.send.bind(dev.output);window.sent=[];dev.output.send=m=>{if(m[0]===0xF0)sent.push([...m]);s(m)}}')
+        lb(g); save(g,lambda:g.click('#fls')); print('     '+g.inner_text('#fp p')); go(g); ck('The 100 new sounds are on' in st(g),st(g)); json.dump(g.evaluate('sent'),open(sys.argv[2]+'/sent.json','w')); g.context.close()
     if PART=='new':
         # ---- Get the 100 new sounds: an FM-1 that keeps the older list, since sounds were saved there. Every sound of somebody's own is there afterwards too
         OX=store(7,rec(O0,10,[66,2])|rec(O1,200,[55,1])); NEW100=SEE(g0,{})[:100]; WAS={0:O0,1:O1,2:OX}; get=lambda g:g.click('#fls'); txt=lambda g:g.inner_text('#fp p')

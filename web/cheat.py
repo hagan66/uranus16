@@ -97,7 +97,7 @@ ol {{ margin: 0; padding: 0; list-style: none; font-size: 10.3pt; line-height: 1
 <p><kbd>OCT −</kbd> <kbd>OCT +</kbd> move the keys. <kbd>HOME</kbd> goes to VCO-1; hold it for the FM-1's menu.</p>
 <p>Press harder for louder and brighter (the two lower key rows). Top right on the screen: the battery.</p></div>
 <div><h2>Playing and recording</h2>
-<p><kbd>ARP</kbd>: the arpeggiator. <kbd>PLAY</kbd>: the drums and the sound's own phrase, or the sequence you recorded. <b>Hold PLAY</b> while they run to lock the sequence's sound or free it. PLAY + <kbd>OCT −</kbd> <kbd>OCT +</kbd> moves its notes.</p>
+<p><kbd>ARP</kbd>: the arpeggiator. <kbd>PLAY</kbd>: the drums and the sound's own phrase, or the sequence you recorded (<b>LENGTH</b>, <kbd>SEQ</kbd> knob 2, past 16: the sound's again). <b>Hold PLAY</b> while they run to lock the sequence's sound or free it. PLAY + <kbd>OCT −</kbd> <kbd>OCT +</kbd> moves its notes.</p>
 <p><kbd>REC</kbd> records track 1: a key is a step, <kbd>SEL</kbd> a rest, <kbd>EDIT</kbd> a tie. <kbd>REC</kbd> again: track 2 (the LOWER sound), then done.</p>
 <p><b>VOICE DEPTH</b> (<kbd>GLO</kbd>, knob 2) fattens the sound. POLY: a 2nd, then a 3rd detuned voice. SOLO: sub octaves. UNISON: wider. CHORD: 14 chords. (TR modes: every key attacks.)</p>
 <p><b>Two sounds:</b> KEY MODE, SPLIT or DUAL, eight voices each.</p></div>
