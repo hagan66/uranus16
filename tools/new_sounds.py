@@ -241,18 +241,6 @@ SHOW = {
     # all of it at once: two saws that drift apart and both subs, and the filter closes like a door
     "SAN JOSE LOW": dict(V1WAVE=SAW, V1RANGE=R16, V2WAVE=SAW, V2RANGE=R8, V2FINE=70, MIX1=120, MIX2=116, CUTOFF=40, RES=68, ENVMOD=82, D1=80, S1=12, R1=40, D2=86, S2=112, R2=38,
                          ASSIGN=6, VDEPTH=64, KEYFLW=60, VCAVEL=45, VCFVEL=70, ANALOG=70),
-    # short and dry for sequences: two narrow pulses an octave apart, everything over in a tenth of a second
-    "ESSEX BASS": dict(V1WAVE=PULSE, PW=84, V1RANGE=R16, V2WAVE=PULSE, PWM2=1, PW2=30, V2RANGE=R8, V2FINE=65, MIX1=127, MIX2=92, CUTOFF=52, RES=70, ENVMOD=72, D1=54, S1=0, R1=30, D2=70, S2=30,
-                       R2=26, ASSIGN=6, VDEPTH=30, KEYFLW=90, VCAVEL=60, VCFVEL=85, ANALOG=16),
-    # the second oscillator is hard synced, and ENV-3 tears it down with every key
-    "RIPSAW BASS": dict(V1WAVE=SAW, V1RANGE=R16, V2WAVE=SAW, V2RANGE=R8, SYNC=1, MIX1=76, MIX2=127, ENVVCO=92, MODDEST=2, A3=1, D3=76, S3=8, R3=40, CUTOFF=84, RES=14, ENVMOD=34, D1=78, S1=20, R1=40,
-                        D2=84, S2=104, R2=34, ASSIGN=6, VDEPTH=50, KEYFLW=70, VCAVEL=55, VCFVEL=60, ANALOG=24),
-    # a pulse that slowly changes its width slides from note to note over a deep sine, and the filter says wow
-    "SLIDE RULE": dict(V1WAVE=PULSE, PW=100, PWMSRC=1, LFORATE=66, V1RANGE=R16, V2WAVE=SIN, V2RANGE=R16, V2FINE=67, MIX1=116, MIX2=127, CUTOFF=32, RES=78, ENVMOD=60, A1=52, D1=90, S1=30, R1=46, D2=80, S2=122, R2=40, ASSIGN=3, PORTA=58,
-                       VDEPTH=50, KEYFLW=70, VCAVEL=40, VCFVEL=70, ANALOG=40),
-    # the filter close to ringing and a fast envelope: a wet, funky snap in front of a hollow square and a saw
-    "FUNK CIRCUIT": dict(V1WAVE=SQR, V1RANGE=R16, V2WAVE=SAW, V2RANGE=R16, V2FINE=67, XMOD=10, MIX1=112, MIX2=112, HPF=8, CUTOFF=34, RES=100, ENVMOD=92, A1=14, D1=68, S1=4, R1=34, D2=80, S2=90, R2=30,
-                         ASSIGN=6, VDEPTH=40, KEYFLW=80, VCAVEL=65, VCFVEL=110, ANALOG=30),
 }
 
 # their levels (tools/show_sounds.py level)
@@ -272,13 +260,12 @@ LEVEL = {"URANUS RISE": 87, "JUMP START": 91, "FINAL FLIGHT": 110, "LEATHER BASS
          "COLOGNE SEQ": 127, "CRACKED PNO": 120, "BAT WINGS": 88, "VIDEO DATE": 127, "BOOMBOX SUB": 127, "NEWSROOM 6": 127,
          "DESERT MOON": 82, "EYELINER": 127, "QUIZ SHOW": 127, "MILANO NITE": 88, "SUNSET STRIP": 90, "PAPER DOLLS": 117,
          "ZAP ATTACK": 127, "RAIN GUITAR": 118, "PARIS METRO": 113, "LAUNCH PAD": 127, "PICK ME UP": 127, "FOG MACHINE": 109,
-         "GALAXY HALL": 115, "LAST TRAIN": 86, "SAN JOSE LOW": 88, "ESSEX BASS": 83, "RIPSAW BASS": 83, "SLIDE RULE": 68,
-         "FUNK CIRCUIT": 89}
+         "GALAXY HALL": 115, "LAST TRAIN": 86, "SAN JOSE LOW": 88}
 for _n, _l in LEVEL.items():
     SHOW[_n]["LEVEL"] = _l
 
 
-# the list: 100 sounds of the 1980s, the strongest first and another kind each time, for somebody who turns PRESETS from 1 and up. Then five fat basses, one key at a time
+# the list: 100 sounds of the 1980s, the strongest first and another kind each time, for somebody who turns PRESETS from 1 and up. Then a fat bass, one key at a time
 ORDER = [("1 TO 25", """URANUS RISE|BASILDON SEQ|MONTREAL 83|FINAL FLIGHT|MANCHESTER|POCKET BLIP|MUNICH DISCO|TOKYO GLASS
 UPSTAIRS|DUSSELDORF|OSLO RIFF|WIEN STRINGS|ENOUGH PLUCK|JUMP START|LEATHER BASS|MERSEY CHOIR
 MIAMI NIGHTS|LYON LASER|HAMBURG NITE|ROBOT CHOIR|BEVERLY LEAD|CAR STRINGS|BERLIN METAL|POWER BALLAD
@@ -295,6 +282,6 @@ CABIN KNIFE"""),
 VIDEO DATE|BOOMBOX SUB|NEWSROOM 6|DESERT MOON|EYELINER|QUIZ SHOW|MILANO NITE|SUNSET STRIP
 PAPER DOLLS|ZAP ATTACK|RAIN GUITAR|PARIS METRO|LAUNCH PAD|PICK ME UP|FOG MACHINE|GALAXY HALL
 LAST TRAIN"""),
-("MONO BASSES", "SAN JOSE LOW|ESSEX BASS|RIPSAW BASS|SLIDE RULE|FUNK CIRCUIT")]
+("MONO BASS", "SAN JOSE LOW")]
 ORDER = [(g, t.replace("\n", "|").split("|")) for g, t in ORDER]
 assert sorted(n for _, t in ORDER for n in t) == sorted(SHOW)

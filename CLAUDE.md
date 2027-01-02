@@ -83,7 +83,7 @@ with every version since 1.0 and needs nothing of the firmware. A `.hbk` is fm1-
 - Tests: `tests/host.c rhythm`, `tests/editor/rhythm.py`, `tests/editor/backup.py beats`. and part 4 of `tests/emulator/backup.mjs` against a finished file (written, refused, kept through a start, put back after a bank). How long 201 bytes take on a real FM-1 is not measured.
 
 ## The two lists of factory sounds, from 1.2
-- `FACTORY` has 190: 81 from 1.1, 4 that came first in the test builds of 1.2, the 100 from the 1980s, and five mono basses. `LIST` says which of them lies where in the new list (1 to 105). The code takes the number from `JP_LIST`, and the editor's button names none: a list that grows needs only the READMEs, the release text and `fmhub.json`.
+- `FACTORY` has 186: 81 from 1.1, 4 that came first in the test builds of 1.2, the 100 from the 1980s, and a mono bass. `LIST` says which of them lies where in the new list (1 to 101). The code takes the number from `JP_LIST`, and the editor's button names none: a list that grows needs only the READMEs, the release text and `fmhub.json`.
 - An FM-1 where nothing was ever saved has the new list. One with saved sounds keeps the old one, slot by slot, and the new ones go into its empty slots from 86 on. Which one it is, is not stored: `list_is_new` counts whose names
   bank 0 has most of. In the new list the first SAVE, wherever it is, writes bank 0 too.
 - **Once 1.2 is out, never change a sound in `FACTORY` in place, its order, or `LIST`**: a saved bank is told from a changed one by comparing with them. A new or better sound is a new one, last in `FACTORY`. No two sounds may have the same name: the phrase is found by it.
@@ -113,11 +113,11 @@ with every version since 1.0 and needs nothing of the firmware. A `.hbk` is fm1-
   SOUND, one click back is one's own as it was. The choice by hand is two bits in `G_KIT` (4 SOUND, 8 one's own; 0: by what the sequence is), since the settings' 240 bytes are all used. Nothing else of a phrase is stored, and nothing writes into a sequence.
 - Another sound takes over at the next bar of the drums' clock. PLAY held locks the sound and its phrase. PLAY and OCT move a phrase only while its sound is chosen. TEMPO is never changed by a phrase; GATE does not work on it. REC shows and plays the tracks.
 - The editor's Rhythm tab always plays its own sequence (`jp_play` in `web/wasm.c`). A new FM-1 that is asked for its sequence (Get, a backup) answers with `SEQ0`, not with the phrase.
-- Tests: `tests/phrase.c` (with four phrases of its own, and all the factory's with `-DREAL_PHRASES`), and `tests/emulator/memory.mjs`, which also starts a finished file on the memory that 1.1 left, cuts the power in the first SAVE, and sends the real firmware what the editor's **Get the 100 new sounds** would (about ten minutes; run it on every released file).
+- Tests: `tests/phrase.c` (with four phrases of its own, and all the factory's with `-DREAL_PHRASES`), and `tests/emulator/memory.mjs`, which also starts a finished file on the memory that 1.1 left, cuts the power in the first SAVE, and sends the real firmware what the editor's **Get the new sounds** would (about ten minutes; run it on every released file).
 
 ## What the owner has decided
 - **The whole list is new in 1.2: 100 sounds from the 1980s**, mixed and the strongest first, since a new user listens from 1 and up, and each with a phrase of its own on PLAY, which impresses somebody who does not play well (2 January 2027). Few *effect* sounds.
-  And five fat mono basses after them, in the spirit of a small mono synth of the time; none of the 100 was to go for them (2 January 2027).
+  And one fat mono bass after them, in the spirit of a small mono synth of the time: of five they kept the first (2 January 2027).
 - Of the three EYES sounds only EYES BASS stays (sound 81). EYES HIT and EYES BLIP do not come back.
 - Four sounds that show the flanger and the phaser (82 to 85 in the old list): all four stay there (1 January 2027).
 - F.BACK below 0 was mended in 1.2, and they said yes to what it costs: a sound saved with it below 0 is not what it was on 1.1 (there the effect all but went away at about -50). At 0 and above every sample is the same. **Say it in the notes of the 1.2 release.**

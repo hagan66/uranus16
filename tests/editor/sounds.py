@@ -16,7 +16,7 @@ with sync_playwright() as p:
     W=lambda i:g.evaluate('i=>{const E=uranusEd;const k=E.PAR.findIndex(p=>p.id===i);return new Uint8Array(E.x.memory.buffer,E.x.jp_slot(0),1).length&&k}',i)
     NC=g.evaluate('uranusEd.PAR.length'); ck(g.locator('.ctl').count()==NC-1,'%d reglage, vart och ett en gång (och ett värde i ett annats ratt)'%(NC-1)); ck(g.evaluate('document.documentElement.scrollWidth<=innerWidth'),'ingen sidledsrullning')
     # every sound of the list loads and shows as in the synth
-    ck(g.evaluate('''()=>{const E=uranusEd,s=document.getElementById("sound");for(const o of s.options){s.value=o.value;s.dispatchEvent(new Event("change"));const u=[...new Uint8Array(E.x.memory.buffer,E.x.jp_slot(+o.value),E.PAR.length)];if(u.join()!==E.S.v.join())return false}return s.options.length}''')==105,'alla 105 ljud laddas rätt')
+    ck(g.evaluate('''()=>{const E=uranusEd,s=document.getElementById("sound");for(const o of s.options){s.value=o.value;s.dispatchEvent(new Event("change"));const u=[...new Uint8Array(E.x.memory.buffer,E.x.jp_slot(+o.value),E.PAR.length)];if(u.join()!==E.S.v.join())return false}return s.options.length}''')==101,'alla 101 ljud laddas rätt')
     g.select_option('#sound','60'); a=V('CUTOFF'); f=g.locator('[aria-label="VCF CUTOFF"]'); box=f.locator('.cap').bounding_box()
     g.mouse.move(box['x']+16,box['y']+8); g.mouse.down(); g.mouse.move(box['x']+16,box['y']-22,steps=5); g.mouse.up(); n=V('CUTOFF'); ck(n>a+20,'dra: %d -> %d'%(a,n))
     g.click('#undo'); ck(V('CUTOFF')==a,'ångra tar hela draget'); g.click('#redo'); ck(V('CUTOFF')==n,'gör om')
