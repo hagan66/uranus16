@@ -191,7 +191,7 @@ body.drop .body { box-shadow: inset 0 0 0 4px var(--yellow); }
         <div class="bar"><button type="button" id="knew">Keep as new</button><button type="button" id="exp">Back up library</button></div>
         <p id="ls" role="status"></p>
         <section class="fm" aria-labelledby="fh"><h3 id="fh">My FM-1</h3>
-          <div class="bar"><button type="button" id="fbk">Back up FM-1</button><button type="button" id="frs">Restore from file</button><input type="file" id="hbk" accept=".hbk" aria-label="A backup of an FM-1" hidden><button type="button" id="fls">Get the 100 new sounds</button></div>
+          <div class="bar"><button type="button" id="fbk">Back up FM-1</button><button type="button" id="frs">Restore from file</button><input type="file" id="hbk" accept=".hbk" aria-label="A backup of an FM-1" hidden><button type="button" id="fls">Get the new sounds</button></div>
           <div id="fp" hidden><p></p><ol tabindex="0" aria-label="The slots that change"></ol><p id="fw">First stop the sequencer and wait five seconds, or its latest changes are lost. So is a sound you have not kept with SAVE. Then leave SAVE alone.</p><div class="bar"><button type="button" id="fgo">Restore</button><button type="button" id="fno">Cancel</button></div></div>
           <p id="fs" role="status"></p>
           <div id="fcp" hidden><p>From before a restore, kept in this browser. Press one to get the file:</p><div class="bar"></div></div></section>
@@ -212,7 +212,7 @@ body.drop .body { box-shadow: inset 0 0 0 4px var(--yellow); }
 <section class="foot">
   <div><h2>Your own sounds</h2><p><b>Keep</b> puts the sound in your library, in this browser on this computer. Open <b>Library</b> to search, rename, sort and delete. Under <b>More</b> is what you can do with a single sound: a file of it, a link to send. <b>Back up library</b> saves them all as one file: do that now and then, since clearing the browser's data clears them too. <b>Open file</b>, under <b>More</b>, opens it again.</p>
     <p>Under <b>My FM-1</b> in the library, <b>Back up FM-1</b> saves everything stored on it in a file, and <b>Restore from file</b> puts it back. You see what will change before anything is written. It works from version 1.0, and from 1.2 the drum patterns and the sequence are in the file too.</p>
-    <p><b>Get the 100 new sounds</b> is for an FM-1 where sounds were saved before version 1.2: it then keeps its older list. Your own sounds stay, and a file of it all is made first. The <a href="older-sounds.uranus16" download>older factory sounds</a> are a file for <b>Open file</b>.</p></div>
+    <p><b>Get the new sounds</b> is for an FM-1 where sounds were saved before version 1.2: it then keeps its older list. Your own sounds stay, and a file of it all is made first. The <a href="older-sounds.uranus16" download>older factory sounds</a> are a file for <b>Open file</b>.</p></div>
   <div><h2>Turn things</h2><p>The tabs follow the way a sound is built, and the picture shows what the knobs under it do. <b>Everything</b> is the whole panel at once. Drag a fader, scroll over it, or use the arrow keys. Hold <kbd>Shift</kbd> for fine steps. Double-click puts it back to where the sound had it; the red mark shows that place.</p>
     <p><b>Rhythm</b> makes drum patterns and a sequence, and you hear them while you make them: here, or on the FM-1 when it is connected and <b>Hear the FM-1</b> is chosen. Nothing is stored on it until you press <b>Send to the FM-1</b>, and <b>Put back</b> undoes that. <b>SOFT</b> and <b>HARD</b> are its two drum kits, and change there as you press them. All of these need version 1.2 there.</p></div>
   <div><h2>Play while you turn</h2><p><b>Hold keys</b> keeps a note sounding, <b>Repeat</b> strikes it again and again. The letters <kbd>A</kbd> to <kbd>;</kbd> are white keys, <kbd>W</kbd> to <kbd>P</kbd> black ones, <kbd>Z</kbd> and <kbd>X</kbd> shift the octave.</p></div>
@@ -801,7 +801,7 @@ __RHYTHM__
    * web/wasm.c). 129 to 256 are written first: a cut in between then leaves a sound that moves in both places, and never in none */
   async function relist(now) {
     const y = (await WebAssembly.instantiate(bytes, {})).instance.exports; give(y, now, 1); const n = y.jp_relist();
-    if (n === 0xFFFFFF) throw new Error("There is no room for the 100 new sounds beside your own. Nothing was changed.");
+    if (n === 0xFFFFFF) throw new Error("There is no room for the new sounds beside your own. Nothing was changed.");
     return n >= 0xFFFFFD ? null : { moved: n >> 9, kept: n & 511, banks: [1, 0, 2].map(idx => ({ idx, version: now[0].version, data: new Uint8Array(y.memory.buffer, y.jp_store(idx + 5), y.jp_store_n(idx + 5)).slice() })) };
   }
   async function propose(u, file, why = "") {     /* the FM-1 as it is into a file, then what would change */
@@ -809,7 +809,7 @@ __RHYTHM__
     if (list && !now.every(FM1Bank.inPlace)) throw new Error("This FM-1 has a newer URANUS 16 than this page knows. Reload the page and try again.");
     /* (one that stopped halfway goes on with what it was to be: what is there is either as it was, or that) */
     if (list && !(file.banks && now.every(n => [...file.from, ...file.put].some(b => FM1Bank.same([b], [n]))))) {
-      const l = await relist(now); if (!l) { unplan(); fsay("This FM-1 already has the 100 new sounds. Nothing was changed."); return; }
+      const l = await relist(now); if (!l) { unplan(); fsay("This FM-1 already has the new sounds. Nothing was changed."); return; }
       Object.assign(file, l, { from: now });
     }
     const { banks: want, rhythm: own } = file, rnow = await rhythmOf(u, own || owed); if (list && !rnow) throw new Error(u.no);
@@ -828,7 +828,7 @@ __RHYTHM__
     if (!diff.length && !beat) { unplan(); if (rnow) owed = null; fsay("The FM-1 already has " + (want.length ? "these sounds" + (own && rnow ? ", drum patterns and sequence" : "") : "these drum patterns and this sequence") + ". Nothing was changed." + left); return; }
     const safe = now.length || ownBeats(rnow) ? saveAs("URANUS 16 before restore " + stamp() + ".hbk", FM1Bank.pack(now, rnow, u.ver), "application/octet-stream") : "", slots = [diff.length ? diff.length + (diff.length === 1 ? " slot" : " slots") : "", beat ? BOTH : ""].filter(Boolean).join(", "), cap = s => s[0].toUpperCase() + s.slice(1);
     plan = { file, put, now, rh, rnow, safe, slots };
-    $("fp").querySelector("p").textContent = why + cap(slots) + " will change." + left + (list ? " " + (file.kept ? "Your own sounds (" + file.kept + ") stay" + (file.moved ? ", and " + (file.moved === 1 ? "one of them moves" : file.moved + " of them move") + " to a slot after 100: see the list." : " where they are.") : "You have no sounds of your own there.") + " The older factory sounds give way, and are in the file." : "") + (gone.length ? " These sounds are not in the backup and will be gone from the FM-1: " + gone.slice(0, 6).join(", ") + (gone.length > 6 ? " and " + (gone.length - 6) + " more, see the list" : "") + "." : "") + (safe ? " The FM-1 as it is now goes into a file, " + safe + ": check that it is in your downloads." : "") + (!list && u.ver < 2 && put.length && put[0].idx > 1 ? " Some of these sounds use what came with version 1.1. That is put there too, and is heard when this FM-1 has been updated." : "");
+    $("fp").querySelector("p").textContent = why + cap(slots) + " will change." + left + (list ? " " + (file.kept ? "Your own sounds (" + file.kept + ") stay" + (file.moved ? ", and " + (file.moved === 1 ? "one of them moves" : file.moved + " of them move") + " to a slot after the new ones: see the list." : " where they are.") : "You have no sounds of your own there.") + " The older factory sounds give way, and are in the file." : "") + (gone.length ? " These sounds are not in the backup and will be gone from the FM-1: " + gone.slice(0, 6).join(", ") + (gone.length > 6 ? " and " + (gone.length - 6) + " more, see the list" : "") + "." : "") + (safe ? " The FM-1 as it is now goes into a file, " + safe + ": check that it is in your downloads." : "") + (!list && u.ver < 2 && put.length && put[0].idx > 1 ? " Some of these sounds use what came with version 1.1. That is put there too, and is heard when this FM-1 has been updated." : "");
     $("fp").querySelector("ol").replaceChildren(...diff.map(i => { const l = document.createElement("li"), b = document.createElement("b"), o = document.createElement("i"), nm = s => s.empty ? "empty" : s.name; b.textContent = i + 1; o.textContent = nm(a[i]) + " → "; l.append(b, " ", o, nm(z[i]) + (a[i].name === z[i].name && !list ? " (as in the backup)" : "")); return l; }), ...(beat ? [document.createElement("li")] : [])); if (beat) $("fp").querySelector("li:last-child").textContent = cap(BOTH) + (own ? " (as in the backup)" : " (as they were before the Restore that stopped)");
     $("fgo").textContent = list ? "Put them there" : "Restore"; $("fp").hidden = false; $("drawer").classList.add("ask"); fsay("Nothing is written until you press " + $("fgo").textContent + ".");
   }
@@ -848,7 +848,7 @@ __RHYTHM__
       const got = await u.readAll(reading); if (!put.every(b => got.some(g => FM1Bank.same([g], [b])))) throw new Error("The sounds have not come out right on the FM-1. Try again.");
       /* a bank that is written starts URANUS 16 again, with the patterns and the sequence as it had stored them last: so they go last, and those there were too */
       if (rnow) { const r = rh || rnow, is = await rhythmOf(u, r, rnow); if (!is) throw new Error(u.no); if (is.join() !== r.join()) await u.putRhythm(is, r); onFm = r; }
-      unplan(); owed = null; fsay(file.list ? "The 100 new sounds are on the FM-1, from slot 1 on." : "Restored and checked: " + slots + " changed.");
+      unplan(); owed = null; fsay(file.list ? "The new sounds are on the FM-1, from slot 1 on." : "Restored and checked: " + slots + " changed.");
     } catch (e) {
       if (!e.changed) throw new Error(e.message + (safe ? " What was on it before is in " + safe + "." : "")); changed = true;
     } finally { wr = false; try { sendAll(); ed(4); } catch (e) { /* the cable is out */ } }

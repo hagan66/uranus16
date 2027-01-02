@@ -8,8 +8,8 @@ the README exists in both languages and both must say the same.
 ## Where things are
 - `modules/uranus88/`: the firmware module (the old project name lives on in the paths; do not rename it, saved sounds depend on the identity).
   `jp_engine.h` engine, `uranus88.c` screens, buttons, MIDI, storage, `jp_pics.h` the picture on each page, `jp_params.h` the 61 values of a sound,
-  `jp_presets.h` factory sounds (**generated**: edit `tools/new_sounds.py` (the 100 of 1.2, and their order), `tools/make_presets.py` and `tools/classic_sounds.py`, run the middle one),
-  `jp_phrases.h` what PLAY plays for each of the 100 (**generated** by the same, from `tools/phrases.py`). `python3 tools/show_sounds.py OUT` makes a .wav of each (needs `build/song`, from `tests/song.c`).
+  `jp_presets.h` factory sounds (**generated**: edit `tools/new_sounds.py` (those of 1.2, and their order), `tools/make_presets.py` and `tools/classic_sounds.py`, run the middle one),
+  `jp_phrases.h` what PLAY plays for each of those (**generated** by the same, from `tools/phrases.py`). `python3 tools/show_sounds.py OUT` makes a .wav of each (needs `build/song`, from `tests/song.c`).
 - `web/`: `wasm.c` stand-in host, `template.html` player, `editor.html` editor and library, `cheat.py` cheat sheet (must stay at two
   A4 pages), `make.py` puts them together from the firmware's own source.
   The editor's pictures are `jp_pics.h`'s too: `jp_pic` in `wasm.c` writes down what `pic_draw` draws, and `picture()` in `editor.html` makes an SVG of it.
@@ -83,12 +83,13 @@ with every version since 1.0 and needs nothing of the firmware. A `.hbk` is fm1-
 - Tests: `tests/host.c rhythm`, `tests/editor/rhythm.py`, `tests/editor/backup.py beats`. and part 4 of `tests/emulator/backup.mjs` against a finished file (written, refused, kept through a start, put back after a bank). How long 201 bytes take on a real FM-1 is not measured.
 
 ## The two lists of factory sounds, from 1.2
-- `FACTORY` has 185: 81 from 1.1, 4 that came first in the test builds of 1.2, and the 100 from the 1980s. `LIST` says which of them lies where in the new list (1 to 100).
-- An FM-1 where nothing was ever saved has the new list. One with saved sounds keeps the old one, slot by slot, and the 100 go into its empty slots from 86 on. Which one it is, is not stored: `list_is_new` counts whose names
+- `FACTORY` has 190: 81 from 1.1, 4 that came first in the test builds of 1.2, the 100 from the 1980s, and five mono basses. `LIST` says which of them lies where in the new list (1 to 105). The code takes the number from `JP_LIST`, and the editor's button names none: a list that grows needs only the READMEs, the release text and `fmhub.json`.
+- An FM-1 where nothing was ever saved has the new list. One with saved sounds keeps the old one, slot by slot, and the new ones go into its empty slots from 86 on. Which one it is, is not stored: `list_is_new` counts whose names
   bank 0 has most of. In the new list the first SAVE, wherever it is, writes bank 0 too.
 - **Once 1.2 is out, never change a sound in `FACTORY` in place, its order, or `LIST`**: a saved bank is told from a changed one by comparing with them. A new or better sound is a new one, last in `FACTORY`. No two sounds may have the same name: the phrase is found by it.
-- The editor's **Get the 100 new sounds** (`relist` in `editor.html`, `jp_relist` in `web/wasm.c`) gives an FM-1 with the old list the new one: everybody's own sounds are kept, those on 1 to 100 move to the first free slots after it. It goes the way of a restore
+- The editor's **Get the new sounds** (`relist` in `editor.html`, `jp_relist` in `web/wasm.c`) gives an FM-1 with the old list the new one: everybody's own sounds are kept, those in the new list's slots move to the first free slots after it. It goes the way of a restore
   (file first, list, yes, written, read back), and 129 to 256 are written first. Needs 1.2 on the FM-1. Tests: `tests/editor/backup.py new`, `tests/host.c list`.
+- **A version after 1.2 that adds to `LIST` has to solve this first**: an FM-1 with the new list saved in bank 0 gets nothing that `LIST` was given later (`old_rules` returns at once, and `jp_relist` says that it has the list already).
 - The old 85 are also `web/older-sounds.uranus16`, a library file on the site.
 - The names may hint at where a sound comes from, but are never the name of an artist, a band, a song or a synth maker. The phrases are our own: none may sound like a known riff, least of all where the name hints at one.
 
@@ -116,6 +117,7 @@ with every version since 1.0 and needs nothing of the firmware. A `.hbk` is fm1-
 
 ## What the owner has decided
 - **The whole list is new in 1.2: 100 sounds from the 1980s**, mixed and the strongest first, since a new user listens from 1 and up, and each with a phrase of its own on PLAY, which impresses somebody who does not play well (2 January 2027). Few *effect* sounds.
+  And five fat mono basses after them, in the spirit of a small mono synth of the time; none of the 100 was to go for them (2 January 2027).
 - Of the three EYES sounds only EYES BASS stays (sound 81). EYES HIT and EYES BLIP do not come back.
 - Four sounds that show the flanger and the phaser (82 to 85 in the old list): all four stay there (1 January 2027).
 - F.BACK below 0 was mended in 1.2, and they said yes to what it costs: a sound saved with it below 0 is not what it was on 1.1 (there the effect all but went away at about -50). At 0 and above every sample is the same. **Say it in the notes of the 1.2 release.**

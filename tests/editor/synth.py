@@ -22,10 +22,10 @@ with sync_playwright() as p:
     g.fill('#name','ROBERTS LEAD'); g.click('[aria-label="VCO-1 WAVE"] button:has-text("SQR")'); g.click('#keep'); w(); shot('3'); ck(cur()==61,'omdöpt och ändrat: samma plats')
     g.select_option('#sound','20'); w(); g.select_option('#sound',index=0); w(); shot('4')
     ck(g.input_value('#name')=='ROBERTS LEAD','eget ljud ur biblioteket')
-    g.evaluate(f'fm.jp_ui({SAVE},0)'); w(100); shot('5'); g.evaluate(f'fm.jp_ui({SAVE},0)'); w(); ck(cur()==100,'SAVE två gånger: plats %d'%(cur()+1)); shot('6')
-    ck(g.evaluate('''()=>{let s="";for(const c of new Uint8Array(fm.memory.buffer,fm.jp_name(100),12))s+=String.fromCharCode(c);return s}''')=='ROBERTS LEAD','med namnet')
+    g.evaluate(f'fm.jp_ui({SAVE},0)'); w(100); shot('5'); g.evaluate(f'fm.jp_ui({SAVE},0)'); w(); ck(cur()==105,'SAVE två gånger: plats %d'%(cur()+1)); shot('6')
+    ck(g.evaluate('''()=>{let s="";for(const c of new Uint8Array(fm.memory.buffer,fm.jp_name(105),12))s+=String.fromCharCode(c);return s}''')=='ROBERTS LEAD','med namnet')
     g.evaluate(f'fm.jp_ui({ENC},-1)'); w(700); g.evaluate(f'fm.jp_ui({ENC},1)'); w(700); ck(g.evaluate('uranusEd.S.lib')!=None and g.input_value('#name')=='ROBERTS LEAD','valt på synten igen: editorn hittar det i biblioteket')
-    g.select_option('#sound','5'); w(); g.click('#undo'); w(); ck(cur()==100,'ångra: synten tillbaka på %d'%(cur()+1))
+    g.select_option('#sound','5'); w(); g.click('#undo'); w(); ck(cur()==105,'ångra: synten tillbaka på %d'%(cur()+1))
     # what came with 1.1, there and back, and kept
     P=lambda i:g.evaluate('i=>uranusEd.PAR.findIndex(p=>p.id===i)',i); g.select_option('#sound','4'); w(); g.evaluate('([a,b])=>{uranusEd.turn(a,99);uranusEd.turn(b,3)}',[P('PW2'),P('PWM2')]); w(900); ck('needs version' not in st(),'synten kan 1.1: '+st())
     g.fill('#name','BRED TVAA'); w(); g.evaluate(f'fm.jp_ui({SAVE},0)'); w(100); g.evaluate(f'fm.jp_ui({SAVE},0)'); w(); k=cur(); ck(g.evaluate('([k,a,b])=>{const u=new Uint8Array(fm.memory.buffer,fm.jp_slot(k),99);return u[a]===99&&u[b]===3}',[k,P('PW2'),P('PWM2')]),'sparat på synten med nya värden (plats %d)'%(k+1))

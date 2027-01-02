@@ -47,7 +47,7 @@ GPL-3.0. An unofficial project, not affiliated with Roland or M-VAVE. You instal
 - **Lock the sequence's sound** (from 1.2): hold PLAY for a second while it runs, and the sequence keeps its sound while you choose and play another. The screen shows its number, such as `SEQ 53`. Hold PLAY again, or stop, and it follows PRESETS as before. While it is locked each sound has eight voices and keeps its own chorus and flanger and its own amounts of delay and reverb. Not in SPLIT or DUAL.
 - **Move the sequence an octave** (from 1.2): hold PLAY and press OCT− or OCT+. All its notes move and stay there, and the keys keep their own octave. A sound's own phrase moves until you choose another sound. If the sequence is stopped, PLAY starts it.
 - **Early-80s analog-style drum machine**: BD, SD, LT, CP, RS, CB, CH and OH, each with TUNE, DECAY and LEVEL; eight patterns of 16 steps with an accent row, on the same clock as the arpeggiator and sequencer (swing too). Two kits to choose between, SOFT and the punchier HARD (KIT, from version 1.2). MIDI channel 10 plays the drums.
-- **256 sound slots, numbered 1–256**: 100 sounds from the 1980s, and 156 slots of your own on 101–256 (see *The sounds* below, also for an FM-1 that has saved sounds from before 1.2). Turn PRESETS fast to jump. Sounds saved with an earlier version stay as they were. Should you go back to an earlier version, your sounds are still there, without what that version doesn't know. Back them up first: a SAVE there can take away for good what came later, in other sounds too.
+- **256 sound slots, numbered 1–256**: 105 new sounds, and 151 slots of your own on 106–256 (see *The sounds* below, also for an FM-1 that has saved sounds from before 1.2). Turn PRESETS fast to jump. Sounds saved with an earlier version stay as they were. Should you go back to an earlier version, your sounds are still there, without what that version doesn't know. Back them up first: a SAVE there can take away for good what came later, in other sounds too.
 - **Knobs that follow your hand**: one click is one step where a control has steps (waves, ranges, modes). Where it is stepless, slow turns are fine and quick ones cover the whole range in about a turn.
 - **Smooth knobs**: cutoff, resonance, PW, mixer, level and more glide over about 30 ms instead of stepping, from the panel and over MIDI.
 - **Aftertouch**: a hard press gives a gentle vibrato of its own (5.5 Hz, up to 20 cents). Normal playing leaves the pitch alone.
@@ -55,7 +55,7 @@ GPL-3.0. An unofficial project, not affiliated with Roland or M-VAVE. You instal
 
 ## The sounds
 
-From version 1.2 URANUS 16 comes with 100 new sounds from the 1980s, mixed so that you can start at 1 and go up: synth pop, Italo disco, film music, ballads, arcade games, early house. Every one was programmed for URANUS 16, without samples. The names hint at a mood or a place.
+From version 1.2 URANUS 16 comes with 105 new sounds: 100 from the 1980s, mixed so that you can start at 1 and go up: synth pop, Italo disco, film music, ballads, arcade games, early house. Last come five fat basses that play one key at a time. Every one was programmed for URANUS 16, without samples. The names hint at a mood or a place.
 
 **Press PLAY**, and the sound plays a phrase of its own. Choose another sound, and its phrase takes over at the next bar. TEMPO is yours, and the drums play along as you have set them (DRUM MACHINE › PLAY). When you have recorded a sequence of your own, PLAY plays that instead, until you turn LENGTH on the SEQUENCER page past 16, to `SOUND`.
 
@@ -65,9 +65,10 @@ From version 1.2 URANUS 16 comes with 100 new sounds from the 1980s, mixed so th
 | 26–50 | RIMINI BASS, SHEFFIELD LD, ALPINE PAD, FOUNDRY HIT, TOY PARADE, STADIUM SOLO, ROLLER DISCO, ACID CELLAR, CANDLE LIGHT, HIGH SCORE, MARINA DRIVE, DINER ORGAN, GRID LINES, FRETLESS 86, CRYSTAL RAIN, DETROIT CHRD, PYRO BRASS, SAUCER, BRONX ROCK, SATIN STRGS, RAVE SIREN, ATTIC LIGHTS, ROOFTOP SAX, COIN DROP, LAST DANCE |
 | 51–75 | SPEEDBOAT, SKINNY TIE, OFFWORLD, CHICAGO ORG, WINTER TRAIN, SLAP TALK, MUSIC BOX 82, SOHO STAB, PAN PIPE 85, BOSS LEVEL, PROM NIGHT, MODEM LOVE, CRYPT ORGAN, TURBO LEAD, IBIZA SUNSET, TALKING BOX, GHENT STOMP, ICE SKATER, PASTEL POLY, HARBOR HARP, POPLOCK, DEEP TRENCH, JACK BASS, STOCKHOLM 84, CABIN KNIFE |
 | 76–100 | HAIRSPRAY, NIGHT PATROL, SILICON KID, RHEIN PAD, BIG HIT 86, COLOGNE SEQ, CRACKED PNO, BAT WINGS, VIDEO DATE, BOOMBOX SUB, NEWSROOM 6, DESERT MOON, EYELINER, QUIZ SHOW, MILANO NITE, SUNSET STRIP, PAPER DOLLS, ZAP ATTACK, RAIN GUITAR, PARIS METRO, LAUNCH PAD, PICK ME UP, FOG MACHINE, GALAXY HALL, LAST TRAIN |
-| 101–256 | your own (start as INIT) |
+| 101–105 | SAN JOSE LOW, ESSEX BASS, RIPSAW BASS, SLIDE RULE, FUNK CIRCUIT |
+| 106–256 | your own (start as INIT) |
 
-**Already have sounds saved on your FM-1?** Then nothing moves when you update: your sounds and the older factory sounds stay where they are, and the 100 new ones go into empty slots from 86 on. If you want the new list from 1, connect the FM-1 by USB and press **Get the 100 new sounds** in the editor's **Library**. It first makes a file of the FM-1 as it is. Your own sounds are kept, and those that are in the way move to a slot after 100.
+**Already have sounds saved on your FM-1?** Then nothing moves when you update: your sounds and the older factory sounds stay where they are, and the new ones go into empty slots from 86 on. If you want the new list from 1, connect the FM-1 by USB and press **Get the new sounds** in the editor's **Library**. It first makes a file of the FM-1 as it is. Your own sounds are kept, and those that are in the way move to a slot after the new ones.
 
 <details><summary>The older list, from version 1.0 and 1.1</summary>
 

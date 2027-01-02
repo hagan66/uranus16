@@ -47,7 +47,7 @@ GPL-3.0. Projektet är inofficiellt och inte knutet till Roland eller M-VAVE. Du
 - **Lås sekvensens ljud** (från 1.2): håll in PLAY en sekund medan den spelar, så behåller sekvensen sitt ljud medan du väljer och spelar ett annat. Skärmen visar dess nummer, till exempel `SEQ 53`. Håll in PLAY igen, eller stoppa, så följer den PRESETS som förut. Medan ljudet är låst har varje ljud åtta röster och behåller sin egen chorus och flanger och sin egen mängd delay och reverb. Går inte i SPLIT eller DUAL.
 - **Flytta sekvensen en oktav** (från 1.2): håll in PLAY och tryck OCT− eller OCT+. Alla toner flyttas och stannar där, och tangenterna behåller sin egen oktav. Ett ljuds egen slinga flyttas tills du väljer ett annat ljud. Om sekvensen står still startar PLAY den.
 - **Trummaskin i analog 80-talsstil**: BD, SD, LT, CP, RS, CB, CH och OH med TUNE, DECAY och LEVEL för varje, åtta mönster om 16 steg med accentrad, på samma klocka som arpeggiator och sekvenser (swing också). Två kit att välja mellan, SOFT och det hårdare HARD (KIT, från version 1.2). Kanal 10 via MIDI spelar trummorna.
-- **256 ljudplatser, numrerade 1–256**: 100 ljud från 1980-talet och 156 egna platser på 101–256 (se *Ljuden* nedan, också för en FM-1 med sparade ljud från före 1.2). Vrid PRESETS snabbt för att hoppa. Ljud som är sparade med en tidigare version är som de var. Går du tillbaka till en tidigare version finns dina ljud kvar, men utan det som den versionen inte känner till. Säkerhetskopiera dem först: om du sparar ett ljud där kan det som kommit senare försvinna för gott, också ur andra ljud.
+- **256 ljudplatser, numrerade 1–256**: 105 nya ljud och 151 egna platser på 106–256 (se *Ljuden* nedan, också för en FM-1 med sparade ljud från före 1.2). Vrid PRESETS snabbt för att hoppa. Ljud som är sparade med en tidigare version är som de var. Går du tillbaka till en tidigare version finns dina ljud kvar, men utan det som den versionen inte känner till. Säkerhetskopiera dem först: om du sparar ett ljud där kan det som kommit senare försvinna för gott, också ur andra ljud.
 - **Rattar som följer handen**: ett klick är ett steg där reglaget har steg (vågformer, lägen). Där det är steglöst ger långsam vridning finlir, och snabb vridning tar hela området på ungefär ett varv.
 - **Mjuka rattar**: cutoff, resonans, PW, mixer, nivå med flera glider över ungefär 30 ms i stället för att hoppa i steg, både från panelen och via MIDI.
 - **Eftertryck**: ett hårt tryck på tangenten ger ett eget mjukt vibrato (5,5 Hz, upp till 20 cent). Vanligt spel påverkar inte tonhöjden.
@@ -55,7 +55,7 @@ GPL-3.0. Projektet är inofficiellt och inte knutet till Roland eller M-VAVE. Du
 
 ## Ljuden
 
-Från version 1.2 har URANUS 16 100 nya ljud från 1980-talet, blandade så att du kan börja på 1 och gå uppåt: syntpop, italodisco, filmmusik, ballader, arkadspel, tidig house. Alla är programmerade för URANUS 16, utan samplingar. Namnen antyder en stämning eller en plats.
+Från version 1.2 har URANUS 16 105 nya ljud: 100 från 1980-talet, blandade så att du kan börja på 1 och gå uppåt: syntpop, italodisco, filmmusik, ballader, arkadspel, tidig house. Sist kommer fem feta basar som spelar en tangent i taget. Alla är programmerade för URANUS 16, utan samplingar. Namnen antyder en stämning eller en plats.
 
 **Tryck på PLAY**, så spelar ljudet en egen slinga. Välj ett annat ljud, så tar dess slinga över vid nästa takt. TEMPO bestämmer du, och trummorna spelar med som du har ställt in dem (DRUM MACHINE › PLAY). När du har spelat in en egen sekvens spelar PLAY den i stället, tills du vrider LENGTH på sidan SEQUENCER förbi 16, till `SOUND`.
 
@@ -65,9 +65,10 @@ Från version 1.2 har URANUS 16 100 nya ljud från 1980-talet, blandade så att 
 | 26–50 | RIMINI BASS, SHEFFIELD LD, ALPINE PAD, FOUNDRY HIT, TOY PARADE, STADIUM SOLO, ROLLER DISCO, ACID CELLAR, CANDLE LIGHT, HIGH SCORE, MARINA DRIVE, DINER ORGAN, GRID LINES, FRETLESS 86, CRYSTAL RAIN, DETROIT CHRD, PYRO BRASS, SAUCER, BRONX ROCK, SATIN STRGS, RAVE SIREN, ATTIC LIGHTS, ROOFTOP SAX, COIN DROP, LAST DANCE |
 | 51–75 | SPEEDBOAT, SKINNY TIE, OFFWORLD, CHICAGO ORG, WINTER TRAIN, SLAP TALK, MUSIC BOX 82, SOHO STAB, PAN PIPE 85, BOSS LEVEL, PROM NIGHT, MODEM LOVE, CRYPT ORGAN, TURBO LEAD, IBIZA SUNSET, TALKING BOX, GHENT STOMP, ICE SKATER, PASTEL POLY, HARBOR HARP, POPLOCK, DEEP TRENCH, JACK BASS, STOCKHOLM 84, CABIN KNIFE |
 | 76–100 | HAIRSPRAY, NIGHT PATROL, SILICON KID, RHEIN PAD, BIG HIT 86, COLOGNE SEQ, CRACKED PNO, BAT WINGS, VIDEO DATE, BOOMBOX SUB, NEWSROOM 6, DESERT MOON, EYELINER, QUIZ SHOW, MILANO NITE, SUNSET STRIP, PAPER DOLLS, ZAP ATTACK, RAIN GUITAR, PARIS METRO, LAUNCH PAD, PICK ME UP, FOG MACHINE, GALAXY HALL, LAST TRAIN |
-| 101–256 | dina egna (börjar som INIT) |
+| 101–105 | SAN JOSE LOW, ESSEX BASS, RIPSAW BASS, SLIDE RULE, FUNK CIRCUIT |
+| 106–256 | dina egna (börjar som INIT) |
 
-**Har du redan sparade ljud på din FM-1?** Då flyttas inget när du uppdaterar: dina ljud och de äldre fabriksljuden ligger kvar där de är, och de 100 nya läggs på tomma platser från 86 och uppåt. Vill du ha den nya listan från 1 ansluter du FM-1 med USB och trycker på **Get the 100 new sounds** i editorns **Library**. Den gör först en fil av FM-1 som den är. Dina egna ljud behålls, och de som är i vägen flyttas till en plats efter 100.
+**Har du redan sparade ljud på din FM-1?** Då flyttas inget när du uppdaterar: dina ljud och de äldre fabriksljuden ligger kvar där de är, och de nya läggs på tomma platser från 86 och uppåt. Vill du ha den nya listan från 1 ansluter du FM-1 med USB och trycker på **Get the new sounds** i editorns **Library**. Den gör först en fil av FM-1 som den är. Dina egna ljud behålls, och de som är i vägen flyttas till en plats efter de nya.
 
 <details><summary>Den äldre listan, från version 1.0 och 1.1</summary>
 

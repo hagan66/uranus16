@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* URANUS 16: the factory patches 1..185 (tools/make_presets.py writes this file) */
+/* URANUS 16: the factory patches 1..190 (tools/make_presets.py writes this file) */
 #ifndef JP_PRESETS_H
 #define JP_PRESETS_H
 #include "jp_params.h"
@@ -7,10 +7,10 @@
 #define JP_LIST_1_0 80u                        /* as many as 1.0 to 1.0.2 had */
 #define JP_LIST_1_1 81u                        /* 1.0.3 and 1.1 */
 #define JP_LIST_1_2 85u                        /* and with the four that 1.2's first test builds had: the old list */
-#define JP_FACTORY 185u                        /* all of them: the old list, and after it what is new */
-#define JP_LIST 100u                           /* the new list; 101..256: USER */
+#define JP_FACTORY 190u                        /* all of them: the old list, and after it what is new */
+#define JP_LIST 105u                           /* the new list; 106..256: USER */
 /* the order in FACTORY, which is that of an FM-1 that had sounds saved before 1.2. old list: 1 CLASSICS, 49 BRASS, 53 PADS, 57 LEADS, 61 BASS, 65 KEYS & BELLS, 69 ARPEGGIO, 73 ATMOSPHERE, 77 80S, 82 FLANGER & PHASER, 86 NEW IN 1.2 */
-/* and as an FM-1 without any has it (LIST). new list: 1 1 TO 25, 26 26 TO 50, 51 51 TO 75, 76 76 TO 100 */
+/* and as an FM-1 without any has it (LIST). new list: 1 1 TO 25, 26 26 TO 50, 51 51 TO 75, 76 76 TO 100, 101 MONO BASSES */
 #define JP_LOWER0 60u                          /* the LOWER sound to start with: BASS EIGHT */
 #define JP_LOWER1 14u                          /* and in the new list: LEATHER BASS */
 static const jp_patch_t FACTORY[JP_FACTORY] = {
@@ -210,6 +210,11 @@ static const jp_patch_t FACTORY[JP_FACTORY] = {
     {{1, 2, 0, 0, 1, 3, 74, 0, 0, 0, 1, 0, 92, 92, 0, 109, 44, 40, 0, 10, 0, 46, 64, 0, 80, 90, 80, 96, 76, 90, 122, 100, 20, 0, 0, 0, 2, 80, 64, 90, 35, 0, 0, 110, 0, 0, 2, 50, 80, 0}, "FOG MACHINE"},
     {{1, 3, 0, 0, 1, 4, 69, 0, 0, 0, 1, 0, 104, 92, 40, 115, 86, 70, 0, 34, 2, 0, 64, 20, 2, 100, 20, 96, 20, 96, 110, 100, 64, 0, 0, 0, 3, 80, 64, 80, 55, 0, 0, 70, 0, 0, 2, 50, 90, 50}, "GALAXY HALL"},
     {{2, 3, 0, 84, 1, 2, 71, 0, 6, 0, 1, 1, 98, 96, 12, 86, 52, 26, 0, 44, 0, 0, 64, 30, 90, 108, 40, 104, 50, 96, 122, 106, 36, 0, 0, 0, 3, 80, 64, 94, 50, 0, 0, 90, 0, 0, 2, 50, 88, 40}, "LAST TRAIN"},
+    {{1, 2, 0, 0, 1, 3, 70, 0, 0, 0, 1, 0, 120, 116, 0, 88, 40, 68, 0, 82, 0, 0, 60, 70, 0, 80, 12, 40, 0, 86, 112, 38, 64, 0, 0, 0, 0, 80, 64, 70, 45, 0, 0, 70, 6, 64, 2, 50, 0, 0}, "SAN JOSE LOW"},
+    {{2, 2, 0, 84, 2, 3, 65, 0, 0, 0, 1, 0, 127, 92, 0, 83, 52, 70, 0, 72, 0, 0, 90, 85, 0, 54, 0, 30, 0, 70, 30, 26, 64, 0, 0, 0, 0, 80, 64, 70, 60, 0, 0, 16, 6, 30, 2, 50, 0, 0}, "ESSEX BASS"},
+    {{1, 2, 0, 0, 1, 3, 64, 1, 0, 92, 2, 0, 76, 127, 0, 83, 84, 14, 0, 34, 0, 0, 70, 60, 0, 78, 20, 40, 0, 84, 104, 34, 64, 0, 0, 0, 0, 80, 64, 70, 55, 0, 0, 24, 6, 50, 2, 50, 0, 0}, "RIPSAW BASS"},
+    {{2, 2, 0, 100, 0, 2, 67, 0, 0, 0, 1, 1, 116, 127, 0, 68, 32, 78, 0, 60, 0, 0, 70, 70, 52, 90, 30, 46, 0, 80, 122, 40, 66, 0, 0, 0, 0, 80, 64, 70, 40, 0, 58, 40, 3, 50, 2, 50, 0, 0}, "SLIDE RULE"},
+    {{3, 2, 10, 0, 1, 2, 67, 0, 0, 0, 1, 0, 112, 112, 8, 89, 34, 100, 0, 92, 0, 0, 80, 110, 14, 68, 4, 34, 0, 80, 90, 30, 64, 0, 0, 0, 0, 80, 64, 70, 65, 0, 0, 30, 6, 40, 2, 50, 0, 0}, "FUNK CIRCUIT"},
 };
 /* what the sounds from 82 on have of the values from P_PW2 on; those before them have none of it (NEW0) */
 typedef char jp_factory_x_fits[NX == 11u ? 1 : -1];      /* (a new value: tools/make_presets.py first) */
@@ -318,6 +323,11 @@ static const uint8_t FACTORY_X[JP_FACTORY - JP_LIST_1_1][NX] = {
     {0, 0, 0, 64, 64, 64, 0, 44, 90, 96, 0},    /* FOG MACHINE */
     {0, 0, 0, 64, 64, 64, 0, 44, 90, 96, 0},    /* GALAXY HALL */
     {0, 0, 0, 64, 64, 64, 0, 44, 90, 96, 0},    /* LAST TRAIN */
+    {0, 0, 0, 64, 64, 64, 0, 44, 90, 96, 0},    /* SAN JOSE LOW */
+    {30, 1, 0, 64, 64, 64, 0, 44, 90, 96, 0},    /* ESSEX BASS */
+    {0, 0, 1, 76, 8, 40, 0, 44, 90, 96, 0},    /* RIPSAW BASS */
+    {0, 0, 0, 64, 64, 64, 0, 44, 90, 96, 0},    /* SLIDE RULE */
+    {0, 0, 0, 64, 64, 64, 0, 44, 90, 96, 0},    /* FUNK CIRCUIT */
 };
 
 /* the new list: slot -> which of FACTORY. It only ever gets longer once it is released: the slots are what SAVE and a DAW know */
@@ -326,7 +336,7 @@ static const uint8_t LIST[JP_LIST] = {
     96, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132,
     133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156,
     157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180,
-    181, 182, 183, 184,
+    181, 182, 183, 184, 185, 186, 187, 188, 189,
 };
 
 /* the first list's sounds as they were before their VELOCITY was raised, as hashes: a saved library's untouched ones follow */

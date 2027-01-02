@@ -1,7 +1,7 @@
 # The FM-1's own sounds in a file, and back. The FM-1 is fm1-dock's simulated one (docs/demo.js), which answers the bank commands
 # as its dock.c does; the files are checked with fm1-dock's own tools/hbdeploy.py. In parts that can go at the same time:
-#   backup.py (the file, back up, put back)    backup.py lost (what gets lost, or is pressed, on the way)    backup.py store (what 1.1 keeps beside the banks)    backup.py beats (the drum patterns and the sequence, from 1.2)    backup.py new (Get the 100 new sounds)    backup.py cut (the same, cut off; cut 1, 2 or 3: at that bank)
-#   backup.py real DIR (what the page sends for Get the 100 new sounds to an FM-1 with the banks in DIR/banks.json, into DIR/sent.json: for tests/emulator/memory.mjs)
+#   backup.py (the file, back up, put back)    backup.py lost (what gets lost, or is pressed, on the way)    backup.py store (what 1.1 keeps beside the banks)    backup.py beats (the drum patterns and the sequence, from 1.2)    backup.py new (Get the new sounds)    backup.py cut (the same, cut off; cut 1, 2 or 3: at that bank)
+#   backup.py real DIR (what the page sends for Get the new sounds to an FM-1 with the banks in DIR/banks.json, into DIR/sent.json: for tests/emulator/memory.mjs)
 import datetime,functools,http.server,json,os,struct,sys,threading,zlib
 from playwright.sync_api import sync_playwright
 PART=(sys.argv[1:] or ['backup'])[0]; LOST=PART=='lost'; STORE=PART in ('store','cut'); CUT=PART=='cut' and [int(k) for k in sys.argv[2:]] or [1,2,3]; PORT=8126+[0,1,2,3,8,9][['backup','lost','store','beats','new','real'].index(PART)] if PART!='cut' else 8130+CUT[0]; T='build/editor/%s-'%(PART if PART=='real' else ''.join(sys.argv[1:] or ['backup']))      # (a port and files of its own)
@@ -101,9 +101,9 @@ with sync_playwright() as p:
         # ---- back up
         g=unit(ON,(0,A),(1,B)); n,f=save(g,lambda:g.click('#fbk'))
         ck(f==hbk((0,A),(1,B)) and __import__('re').fullmatch('URANUS 16 backup %s \\d{6}\\.hbk'%today,n),'backup: %s, allt med'%n)
-        ck('103 of the 256' in st(g) and n in st(g) and 'Check that it is in your downloads' in st(g),'och säger hur många ljud: '+st(g)); ck(not wrote(g),'synten blir bara läst'); ck(g.evaluate('asked.join()')=='true','bara nu frågas det om SysEx'); g.context.close()
+        ck('108 of the 256' in st(g) and n in st(g) and 'Check that it is in your downloads' in st(g),'och säger hur många ljud: '+st(g)); ck(not wrote(g),'synten blir bara läst'); ck(g.evaluate('asked.join()')=='true','bara nu frågas det om SysEx'); g.context.close()
         g=unit(ON); ck(quiet(g,lambda:g.click('#fbk')) and 'Nothing' in st(g),'inget sparat på synten: '+st(g)); g.context.close()
-        g=unit(ON,(1,B)); n,f=save(g,lambda:g.click('#fbk')); ck(f==hbk((1,B)) and '186 of the 256' in st(g),'bara 129-256 sparade: '+st(g)); g.context.close()
+        g=unit(ON,(1,B)); n,f=save(g,lambda:g.click('#fbk')); ck(f==hbk((1,B)) and '191 of the 256' in st(g),'bara 129-256 sparade: '+st(g)); g.context.close()
         g=unit(None); ck(quiet(g,lambda:g.click('#fbk')) and 'No FM-1' in st(g) and not g.evaluate('other.length'),'ingen FM-1: '+st(g)); g.context.close()
         g=unit({**ON,'dock':None}); ck(quiet(g,lambda:g.click('#fbk')) and 'did not answer' in st(g),'annan firmware: '+st(g)); g.context.close()
         g=unit({**ON,'added':[['CS-1',50000]]}); ck(quiet(g,lambda:g.click('#fbk')) and 'not on this FM-1' in st(g),'en annan synt på den: '+st(g)); g.context.close()
@@ -164,7 +164,7 @@ with sync_playwright() as p:
         # ---- messages that get lost. fm1-dock loses about one in a hundred that come to it (platform_poll: one that comes between its own look and the updater's), and says nothing
         def lossy(js,*banks): g=unit(ON,*banks); g.evaluate('()=>{window.nr=0;const say=dev.reply.bind(dev);window.eatReply=()=>false;dev.reply=(c,s,p,ms)=>{if(!eatReply(c,p))say(c,s,p,ms)};%s}'%js); return g
         g=lossy('window.onCmd=(r,d)=>++nr%9!==0',(0,A2),(1,B)); n,f=save(g,lambda:g.click('#fbk')); ck(f==hbk((0,A2),(1,B)),'var nionde fråga tappas: backupen blir hel ändå'); g.context.close()
-        g=lossy('window.eatReply=(c,p)=>c===0x24&&p[1]===1&&!window.once&&(window.once=1)',(0,A),(1,B)); n,f=save(g,lambda:g.click('#fbk')); ck(f==hbk((0,A),(1,B)) and '103 of the 256' in st(g),'svaret om 129-256 tappas: ingen halv backup'); g.context.close()
+        g=lossy('window.eatReply=(c,p)=>c===0x24&&p[1]===1&&!window.once&&(window.once=1)',(0,A),(1,B)); n,f=save(g,lambda:g.click('#fbk')); ck(f==hbk((0,A),(1,B)) and '108 of the 256' in st(g),'svaret om 129-256 tappas: ingen halv backup'); g.context.close()
         g=lossy('window.eatReply=(c,p)=>c===0x24&&p[1]===1',(0,A),(1,B)); ck(quiet(g,lambda:g.click('#fbk')) and 'did not answer' in st(g),'tappas det varje gång blir det ingen fil: '+st(g)); g.context.close()
         g=lossy('window.eatReply=(c,p)=>c===2&&p[1]!==255&&!window.once&&(p[16]===85)&&(window.once=1)',(0,A)); n,f=save(g,lambda:g.click('#fbk')); ck(f==hbk((0,A)),'svaret om vilken synt som är på den tappas: frågar igen'); g.context.close()
         g=lossy('dev.reply=((f)=>(c,s,p,ms)=>{f(c,s,p,ms);f(c,s,p,(ms||0)+3);f(c,(s+127)&127,[...p].map(x=>x^1),ms)})(dev.reply)',(0,A2),(1,B)); n,f=save(g,lambda:give(g,hbk((0,A)))); go(g); ck(f==hbk((0,A2),(1,B)) and on(g)=={0:A,1:B} and 'Restored' in st(g),'varje svar dubbelt, och ett gammalt emellan: rätt ändå'); g.context.close()
@@ -173,24 +173,24 @@ with sync_playwright() as p:
         g=unit(ON,(0,A2)); g.click('#midi'); g.wait_for_timeout(200); g.evaluate('()=>{window.ccs=0;const rx=dev.rx.bind(dev);dev.rx=d=>{if(d[0]===0xB0&&d[1]!==119)ccs++;rx(d)}}'); save(g,lambda:give(g,hbk((0,A)))); g.click('#fgo'); g.wait_for_timeout(100); idle(g); g.wait_for_timeout(100); ck(on(g)[0]==A and g.evaluate('ccs')>=50 and not g.evaluate('other.length'),'ansluten: ljudet i editorn skickas igen efteråt, synten bredvid får inget'); g.context.close()
     if PART=='real':
         g=beat(*json.load(open(sys.argv[2]+'/banks.json'))); g.evaluate('()=>{const s=dev.output.send.bind(dev.output);window.sent=[];dev.output.send=m=>{if(m[0]===0xF0)sent.push([...m]);s(m)}}')
-        lb(g); save(g,lambda:g.click('#fls')); print('     '+g.inner_text('#fp p')); go(g); ck('The 100 new sounds are on' in st(g),st(g)); json.dump(g.evaluate('sent'),open(sys.argv[2]+'/sent.json','w')); g.context.close()
+        lb(g); save(g,lambda:g.click('#fls')); print('     '+g.inner_text('#fp p')); go(g); ck('The new sounds are on' in st(g),st(g)); json.dump(g.evaluate('sent'),open(sys.argv[2]+'/sent.json','w')); g.context.close()
     if PART=='new':
-        # ---- Get the 100 new sounds: an FM-1 that keeps the older list, since sounds were saved there. Every sound of somebody's own is there afterwards too
-        OX=store(7,rec(O0,10,[66,2])|rec(O1,200,[55,1])); NEW100=SEE(g0,{})[:100]; WAS={0:O0,1:O1,2:OX}; get=lambda g:g.click('#fls'); txt=lambda g:g.inner_text('#fp p')
+        # ---- Get the new sounds: an FM-1 that keeps the older list, since sounds were saved there. Every sound of somebody's own is there afterwards too
+        OX=store(7,rec(O0,10,[66,2])|rec(O1,200,[55,1])); NEW100=SEE(g0,{})[:105]; WAS={0:O0,1:O1,2:OX}; get=lambda g:g.click('#fls'); txt=lambda g:g.inner_text('#fp p')
         def same(g,t):
-            z=SEE(g,on(g)); w=SEE(g,WAS); ck(z[:100]==NEW100 and z[100]==w[9] and z[101]==w[40] and z[102]==w[89] and z[199]==w[199] and w[9]['neu'].startswith('66,2') and w[199]['neu'].startswith('55,1') and sum(not s['empty'] for s in z)==104,t)
+            z=SEE(g,on(g)); w=SEE(g,WAS); ck(z[:105]==NEW100 and z[105]==w[9] and z[106]==w[40] and z[107]==w[89] and z[199]==w[199] and w[9]['neu'].startswith('66,2') and w[199]['neu'].startswith('55,1') and sum(not s['empty'] for s in z)==109,t)
         g=beat(*WAS.items()); g.evaluate('()=>{const b=now();b[2]=0x55;b[160]=62;set(b)}'); r0=NOW(g); lb(g); n,f=save(g,lambda:get(g)); u=hb.hbk_unpack(f); ck({x['idx']:bytes(x['data']) for x in u if x['name']==NAME}==WAS and bytes(u[-1]['data'])==bytes(r0) and n in txt(g),'först en fil med allt som det är: '+txt(g)); ck('(4) stay' in txt(g) and '3 of them move' in txt(g) and not wrote(g) and g.inner_text('#fgo')=='Put them there' and g.locator('#fp li').count()>=100,'inget skrivet än, och det står vad som händer'); g.screenshot(path='build/editor/new.png')
-        go(g); same(g,'de 100 nya på 1-100, de egna efter dem, 200 där det var'); ck(NOW(g)==r0 and 'The 100 new sounds are on' in st(g) and not g.evaluate('cmds.includes(0x27)'),'takterna kvar: '+st(g)); ck(quiet(g,lambda:get(g)) and 'already' in st(g),'en gång till: '+st(g))
+        go(g); same(g,'de nya på 1-105, de egna efter dem, 200 där det var'); ck(NOW(g)==r0 and 'The new sounds are on' in st(g) and not g.evaluate('cmds.includes(0x27)'),'takterna kvar: '+st(g)); ck(quiet(g,lambda:get(g)) and 'already' in st(g),'en gång till: '+st(g))
         save(g,lambda:give(g,f)); ck(g.inner_text('#fgo')=='Restore','(knappen heter Restore igen)'); go(g); o=on(g); ck(o[0]==O0 and o[1]==O1 and SEE(g,o)==SEE(g,WAS) and NOW(g)==r0,'och filen ger tillbaka allt precis som det var: '+st(g)); g.context.close()
         # cut off after each of the three that are written, and tried again: nothing twice, nothing gone
         for k in (1,2):
-            g=beat(*WAS.items()); lb(g); save(g,lambda:get(g)); g.evaluate('k=>{let n=0;window.eat=r=>{if(r.cmd===0x26&&r.d[0]===0x45)n++;return n>=k&&!(n===k&&r.d[0]===0x45)}}',k); go(g); z=SEE(g,on(g)); ck('100 new' not in st(g) and all(any(s['name']==n for s in z) for n in ('MIN EGEN','EGEN NITTI','LJUD 200')),'(avbrutet efter %d: %s)'%(k,st(g)))
+            g=beat(*WAS.items()); lb(g); save(g,lambda:get(g)); g.evaluate('k=>{let n=0;window.eat=r=>{if(r.cmd===0x26&&r.d[0]===0x45)n++;return n>=k&&!(n===k&&r.d[0]===0x45)}}',k); go(g); z=SEE(g,on(g)); ck('The new sounds' not in st(g) and all(any(s['name']==n for s in z) for n in ('MIN EGEN','EGEN NITTI','LJUD 200')),'(avbrutet efter %d: %s)'%(k,st(g)))
             g.evaluate('eat=null'); (save(g,lambda:g.click('#fgo')) if k==1 else None); go(g); same(g,'och ett försök till: allt rätt: '+st(g)); g.context.close()
         # (after the second all is there: 129 to 256 are the same). So many of somebody's own that they go on past 128: that half first, and a cut between them loses none
         M0=struct.pack('<I',MAGIC)+b''.join(mine('E%d'%i,1,2) if i<40 else s0[i] for i in range(128)); g=beat((0,M0),(1,O1)); lb(g); save(g,lambda:get(g)); g.evaluate('()=>{let n=0;window.eat=r=>{if(r.cmd===0x26&&r.d[0]===0x45)n++;return n>=1&&r.d[0]!==0x45}}'); go(g)
-        has=lambda z:[sum(s['name']==n for s in z) for n in ['E%d'%i for i in range(40)]+[OLD[40][0],'EGEN NITTI','LJUD 200']]; o=on(g); z=SEE(g,o); ck(o[0]==M0 and o[1]!=O1 and min(has(z))>=1,'(avbrutet mellan halvorna: %s)'%st(g)); g.evaluate('eat=null'); save(g,lambda:g.click('#fgo')); go(g); z=SEE(g,on(g)); ck(z[:100]==NEW100 and has(z)==[1]*43 and [z[i]['name'] for i in (100,139,140,141)]==['E0','E39',OLD[40][0],'EGEN NITTI'],'och ett försök till: var och en en gång: '+st(g)); g.context.close()
+        has=lambda z:[sum(s['name']==n for s in z) for n in ['E%d'%i for i in range(40)]+[OLD[40][0],'EGEN NITTI','LJUD 200']]; o=on(g); z=SEE(g,o); ck(o[0]==M0 and o[1]!=O1 and min(has(z))>=1,'(avbrutet mellan halvorna: %s)'%st(g)); g.evaluate('eat=null'); save(g,lambda:g.click('#fgo')); go(g); z=SEE(g,on(g)); ck(z[:105]==NEW100 and has(z)==[1]*43 and [z[i]['name'] for i in (105,144,145,146)]==['E0','E39',OLD[40][0],'EGEN NITTI'],'och ett försök till: var och en en gång: '+st(g)); g.context.close()
         # saved on it meanwhile: a new list, with that sound too
-        g=beat(*WAS.items()); lb(g); save(g,lambda:get(g)); l=bytearray(O0); l[4+62*95:4+62*96]=mine('NYSS',1,2); g.evaluate('d=>{dev.banks[0].data=Uint8Array.from(d)}',list(l)); save(g,lambda:g.click('#fgo')); ck(not wrote(g) and '(5) stay' in txt(g),'SAVE medan listan visas: ny lista: '+txt(g)); go(g); z=SEE(g,on(g)); ck([z[i]['name'] for i in (100,101,102,103)]==['MIN EGEN',OLD[40][0],'EGEN NITTI','NYSS'],'med det ljudet också'); g.context.close()
+        g=beat(*WAS.items()); lb(g); save(g,lambda:get(g)); l=bytearray(O0); l[4+62*95:4+62*96]=mine('NYSS',1,2); g.evaluate('d=>{dev.banks[0].data=Uint8Array.from(d)}',list(l)); save(g,lambda:g.click('#fgo')); ck(not wrote(g) and '(5) stay' in txt(g),'SAVE medan listan visas: ny lista: '+txt(g)); go(g); z=SEE(g,on(g)); ck([z[i]['name'] for i in (105,106,107,108)]==['MIN EGEN',OLD[40][0],'EGEN NITTI','NYSS'],'med det ljudet också'); g.context.close()
         # where it can't be, or need not
         g=beat(); lb(g); ck(quiet(g,lambda:get(g)) and 'already' in st(g) and not wrote(g),'inget sparat: '+st(g)); g.context.close()
         g=beat((0,A),(1,B)); lb(g); ck(quiet(g,lambda:get(g)) and 'already' in st(g) and not wrote(g),'den nya listan redan: '+st(g)); g.context.close()
@@ -250,7 +250,7 @@ with sync_playwright() as p:
         ck(len(S1)==7944,'lagret är 7944 byte')
         if PART=='store':
             g=unit2(2,(0,A),(1,B),(2,S1),(3,S2)); ck([neu(g,on(g),n) for n in (110,111,200,1)]==['71,1','9,3','33,2','0,0'],'sidan läser lagret som synten gör: den nyare kopian')
-            n,f=save(g,lambda:g.click('#fbk')); ck(f==hbk((0,A),(1,B),(2,S1),(3,S2),version=2),'backup: alla fyra bankerna'); ck('103 of the 256' in st(g),st(g))
+            n,f=save(g,lambda:g.click('#fbk')); ck(f==hbk((0,A),(1,B),(2,S1),(3,S2),version=2),'backup: alla fyra bankerna'); ck('108 of the 256' in st(g),st(g))
             ck(quiet(g,lambda:give(g,f)) and 'already' in st(g),'samma fil tillbaka: '+st(g)); g.context.close(); FULL=f
             # to a synth without anything
             for ver in (2,1):

@@ -2,7 +2,7 @@
   "author": "JollyBob66",
   "what": "An analog-style polysynth, sixteen voices, with a sound and rhythm editor in your browser. Two VCOs, 24/12 dB filter, chorus, flanger, delay, reverb, arpeggiator, split and dual. The sequencer can keep its sound while you play another, and there are two drum kits. Inspired by the Roland Jupiter-8.",
   "kinds": ["synth"],
-  "sounds": "own: 100 sounds from the 1980s, each with a phrase of its own on PLAY, all programmed for URANUS 16 and synthesised, no samples or ROMs. None of any maker's own patch data is used.",
+  "sounds": "own: 100 sounds from the 1980s and five fat mono basses, each with a phrase of its own on PLAY, all programmed for URANUS 16 and synthesised, no samples or ROMs. None of any maker's own patch data is used.",
   "play": "https://jollybob66.github.io/uranus16/",
   "editor": "https://jollybob66.github.io/uranus16/editor.html",
   "cheat": "https://jollybob66.github.io/uranus16/cheatsheet.html",
