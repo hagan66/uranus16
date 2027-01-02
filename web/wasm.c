@@ -196,7 +196,7 @@ EXPORT void jp_demo(uint32_t d)
     jp_g[G_DLYTIME] = 6; jp_g[G_DLYFB] = 70; jp_g[G_DLYMODE] = DL_PONG; jp_g[G_REVTYPE] = RV_HALL; jp_g[G_REVTIME] = 80;
     if (d == 1u) { patch_load(demo_sound("MIAMI NIGHTS")); jp_g[G_TEMPO] = 72; jp_g[G_ARPMODE] = AR_UPDOWN; jp_g[G_ARPRANGE] = 1; jp_g[G_HOLD] = 0; jp_arp_on = 1; page = PG_DELAY; }
     if (d == 2u) { patch_load(demo_sound("WIEN STRINGS")); page = PG_VCF; }
-    if (d == 3u) { patch_load(demo_sound("MUNICH DISCO")); jp_g[G_TEMPO] = 78; jp_g[G_PLAYMODE] = PM_BOTH; jp_g[G_PATTERN] = 0; jp_seq_play = 1; page = PG_SEQ; }
+    if (d == 3u) { patch_load(demo_sound("MUNICH DISCO")); jp_g[G_TEMPO] = 78; jp_g[G_PLAYMODE] = PM_BOTH; jp_g[G_PATTERN] = 0; seq_choose(SQ_SOUND); phr_pick(); jp_seq_play = 1; page = PG_SEQ; }
 }
 EXPORT uint32_t jp_demo_on(void) { return demo; }
 static void demo_tick(void)
@@ -242,6 +242,7 @@ EXPORT void jp_play(uint32_t what, uint32_t pat, uint32_t bpm)
     if (what & ~is) { ck_restart = 1; ck_step = 0; sq_step = 0; }
     if (!(what & 1u)) jp_dr_step_shown = 255;
     is = what;
+    seq_choose(SQ_MINE); phr_pick();            /* the sequence that the page shows, not the sound's phrase */
     jp_seq_play = what != 0;
 }
 EXPORT uint32_t jp_step(void) { return (uint32_t)jp_dr_step_shown | (uint32_t)jp_seq_pos_shown << 8; }

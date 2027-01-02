@@ -616,6 +616,7 @@ static void key_push(uint8_t type, uint8_t a, uint8_t b)    /* main loop only */
 }
 
 #include "jp_drums.h"
+#include "jp_phrases.h"
 
 /* ------------------------------------------------------------------------------------------------ arp and sequencer */
 /* jp_seq_play is the transport (PLAY): it runs the drum machine, the sequencer or both (G_PLAYMODE) on one clock,
@@ -645,8 +646,58 @@ static void sq_off(uint32_t t, uint8_t sb)
     else as_off(sq_n[t], sb);
     sq_n[t] = 255;
 }
+/* The phrase that a factory sound brings with it (jp_phrases.h), in the place of the two tracks: uranus88.c says which (jp_phr, 0: the tracks), and a
+ * new one begins with a bar. A note is as long as it is written, GATE does not change it: each has the step that it ends in, and how far into it. */
+#define PH_N 12u
+static volatile uint16_t jp_phr;                /* FACTORY's index + 1 */
+static volatile int8_t jp_phr_oct;              /* moved by so many octaves (PLAY and OCT) */
+static volatile uint16_t ph_now;                 /* what plays */
+static uint16_t ph_at, ph_next;                 /* steps since the start, round and round; the next of its notes */
+static struct { uint16_t at; uint8_t on, q, n, lk; } ph_v[PH_N];   /* ends q quarters into step `at` */
+static void ph_off(uint32_t i, uint8_t sb)
+{
+    ph_v[i].on = 0;
+    if (ph_v[i].lk) la_off(1, ph_v[i].n, sb); else as_off(ph_v[i].n, sb);
+}
+static void ph_on(uint8_t n, uint8_t vel, uint32_t len, uint8_t sb)
+{
+    uint32_t i, to = 0;
+    for (i = 0; i < PH_N; i++) if (ph_v[i].on && ph_v[i].n == n) ph_off(i, sb);      /* (its end would be the new one's) */
+    for (i = 0; i < PH_N && ph_v[to].on; i++) if (!ph_v[i].on || (int16_t)(ph_v[i].at - ph_v[to].at) < 0) to = i;
+    if (ph_v[to].on) ph_off(to, sb);            /* (none free: the one that would end first) */
+    ph_v[to].on = 1; ph_v[to].n = n; ph_v[to].lk = as_km == KM_LOCK;
+    ph_v[to].at = (uint16_t)(ph_at + (len >> 2)); ph_v[to].q = (uint8_t)(len & 3u);
+    if (ph_v[to].lk) la_on(1, n, vel, sb); else as_on(n, vel, sb);
+}
+static void seq_let_go(uint8_t sb)
+{
+    uint32_t i;
+    for (i = 0; i < 2u; i++) if (sq_n[i] != 255u) sq_off(i, sb);
+    for (i = 0; i < PH_N; i++) if (ph_v[i].on) ph_off(i, sb);
+}
+static uint32_t ph_bars(uint32_t k) { return PHRASE[PHRASE_AT[k - 1u]]; }
+static void ph_step(uint8_t sb)                 /* sq_step: what ends with it, and then what begins */
+{
+    const uint8_t *h = PHRASE + PHRASE_AT[ph_now - 1u], *e = PHRASE + PHRASE_AT[ph_now], *p;
+    uint32_t i, len = ph_bars(ph_now) * JP_STEPS;
+    if (sq_step >= len) sq_step = 0;
+    if (!sq_step) ph_next = 0;
+    ph_at++;
+    for (i = 0; i < PH_N; i++) if (ph_v[i].on && (int16_t)(ph_v[i].at - ph_at) < (ph_v[i].q ? 0 : 1)) ph_off(i, sb);
+    for (p = h + 2u + 3u * ph_next; p < e && p[0] == sq_step; p += 3, ph_next++) {
+        int32_t n = (int32_t)(p[2] & 127u) + jp_transpose + 12 * jp_phr_oct, v = h[1] + (p[2] & 128u ? 22 : 0);
+        ph_on((uint8_t)(n < 0 ? 0 : n > 127 ? 127 : n), (uint8_t)(v > 127 ? 127 : v), p[1], sb);
+    }
+    jp_seq_pos_shown = sq_step;
+    sq_step = (uint8_t)((sq_step + 1u) % len);
+}
 static float ck_pos, ck_len = 1.0f, ck_gate = 1.0f;
 static uint8_t ck_gated, ck_restart;
+static void ph_gate(uint8_t sb)                 /* what ends inside a step */
+{
+    uint32_t i;
+    for (i = 0; i < PH_N; i++) if (ph_v[i].on && ph_v[i].at == ph_at && ck_pos >= ck_len * 0.25f * (float)ph_v[i].q) ph_off(i, sb);
+}
 /* MIDI clock (USB / BLE): 24 ticks a quarter, six a sixteenth. While it comes (jp_ext, the main loop's), the steps
  * follow the ticks and not TEMPO; the gate's length, from the ticks' measured spacing. */
 static volatile uint8_t jp_ext;
@@ -738,7 +789,9 @@ static void clock_step(uint8_t sb)
     float base = JP_SR * 60.0f / (40.0f + (float)jp_g[G_TEMPO]) * 0.25f;   /* a sixteenth */
     ck_gated = 1;                               /* (nothing to let go of, unless a note starts below) */
     if (eng_dr_on) drums_step(ck_step, sb);
-    if (eng_seq_on) {
+    if (eng_seq_on && !(ck_step & 15u) && ph_now != jp_phr) { seq_let_go(sb); ph_now = jp_phr; sq_step = 0; }
+    if (eng_seq_on && ph_now) ph_step(sb);
+    else if (eng_seq_on) {
         uint8_t len = (uint8_t)(jp_g[G_SEQLEN] + 1u), t;
         if (sq_step >= len) sq_step = 0;
         for (t = 0; t < 2u; t++) {
@@ -1342,6 +1395,7 @@ static uint32_t eng_prologue(uint32_t n)
             after_v = 0.0f;
             as_all_off(0);
             ar_n = ar_phys = 0; ar_note = 255; sq_n[0] = sq_n[1] = 255;
+            for (i = 0; i < PH_N; i++) ph_v[i].on = 0;
             break;
         }
     }
@@ -1353,10 +1407,9 @@ static uint32_t eng_prologue(uint32_t n)
     }
     if (eng_seq_on != sq_was) {
         sq_was = eng_seq_on;
-        if (sq_was) { sq_step = 0; jp_transpose = 0; if (ar_note != 255u) { as_off(ar_note, 0); ar_note = 255; } }
+        if (sq_was) { sq_step = 0; ph_now = jp_phr; jp_transpose = 0; if (ar_note != 255u) { as_off(ar_note, 0); ar_note = 255; } }
         else {
-            if (sq_n[0] != 255u) sq_off(0, 0);
-            if (sq_n[1] != 255u) sq_off(1, 0);
+            seq_let_go(0);
             jp_seq_pos_shown = 255;
         }
     }
@@ -1382,6 +1435,7 @@ static uint32_t eng_prologue(uint32_t n)
             for (sb = 0; sb < nsb; sb++) {
                 ck_pos += (float)JP_SUB;
                 if (!ck_gated && ck_pos >= ck_len * ck_gate) { ck_gated = 1; clock_gate_off((uint8_t)sb); }
+                if (ph_now) ph_gate((uint8_t)sb);
             }
         ext_frames += nsb * JP_SUB;
     } else if (jp_seq_play || (jp_arp_on && ar_n)) {
@@ -1392,6 +1446,7 @@ static uint32_t eng_prologue(uint32_t n)
             ck_pos += (float)JP_SUB;
             if (!ck_gated && ck_pos >= ck_len * ck_gate) { ck_gated = 1; clock_gate_off((uint8_t)sb); }
             if (ck_pos >= ck_len) { ck_pos -= ck_len; clock_step((uint8_t)sb); }
+            if (ph_now) ph_gate((uint8_t)sb);
         }
     }
     return nsb;

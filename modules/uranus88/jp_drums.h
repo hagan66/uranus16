@@ -56,7 +56,7 @@ static void dr_trigger(uint32_t i, float vel, uint32_t sb)   /* from the clock o
 
 /* ---- the HARD kit. Each sound is made up here from how such a drum is built, and then held against measurements of a real one (pitch, envelope and
  * spectrum over time, at several places of its knobs). None of it is a recording */
-#define jp_hard (jp_g[G_KIT] == 2u)
+#define jp_hard ((jp_g[G_KIT] & 3u) == 2u)
 #define DR_MS(ms) ((uint32_t)((ms) * 44.1f))
 static const float HAT_H[6] = {3870.0f, 5010.0f, 5790.0f, 6690.0f, 7150.0f, 8030.0f};
 

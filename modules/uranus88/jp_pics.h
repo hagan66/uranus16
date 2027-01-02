@@ -406,8 +406,26 @@ static void pic_arp(uint16_t c)                 /* C E G held for a while; HOLD 
     D_cv_rect(150, 4, 1, 74, C_MID);
     if (!jp_g[G_HOLD]) pic_text(156, 0, "KEYS UP", C_DIM);
 }
+static void pic_phrase(uint32_t ph, uint32_t bar)    /* a bar of the sound's phrase, and which one */
+{
+    float sw = (float)jp_g[G_SWING] * (0.33f / 127.0f) * 14.0f;
+    uint32_t i, a = PHRASE_AT[ph - 1u] + 2u, e = PHRASE_AT[ph], lo = 127, hi = 0, at = jp_seq_pos_shown;
+    for (i = a; i < e; i += 3u) { uint32_t n = PHRASE[i + 2u] & 127u; if (n < lo) lo = n; if (n > hi) hi = n; }
+    if (hi < lo + 12u) hi = lo + 12u;
+    for (i = 0; i <= JP_STEPS; i += 4u) D_cv_rect(8 + (int32_t)i * 14, 6, 1, 72, C_GRID);
+    for (i = a; i < e; i += 3u) {
+        int32_t s = ((int32_t)PHRASE[i] - (int32_t)(bar * JP_STEPS)) * 14, x = s + (PHRASE[i] & 1u ? (int32_t)sw : 0), w = (int32_t)PHRASE[i + 1u] * 14 / 4, n = PHRASE[i + 2u] & 127;
+        if (x < 0) { w += x; x = 0; }           /* (it began in the bar before) */
+        if (x + w > 224) w = 224 - x;
+        if (w > 0) D_cv_rect(8 + x, 72 - (n - (int32_t)lo) * 60 / (int32_t)(hi - lo), w > 2 ? w - 1 : w, 4, shade(SEC[CO_BLUE], PHRASE[i + 2u] & 128u ? 32u : 25u));
+    }
+    for (i = 0; i < ph_bars(ph) && ph_bars(ph) > 1u; i++) D_cv_rect(235, 8 + (int32_t)i * 8, 4, 6, i == bar ? C_LED : C_LEDOFF);
+    if (at < 255u) D_cv_rect(8 + (int32_t)(at % JP_STEPS) * 14, 1, 13, 4, C_LED);
+}
 static void pic_seq(void)                       /* the 16 steps: track 1, and track 2 (LOWER) */
 {
+    uint32_t bar, ph = phr_shown(&bar);
+    if (ph) { pic_phrase(ph, bar); return; }
     uint32_t len = (uint32_t)jp_g[G_SEQLEN] + 1u, at = jp_seq_rec ? rec_pos : jp_seq_pos_shown, t, i, lo = 127, hi = 0;
     float sw = (float)jp_g[G_SWING] * (0.33f / 127.0f) * 14.0f, gate = (0.1f + 0.9f * unit(jp_g[G_GATE])) * 14.0f;
     for (t = 0; t < 2u; t++) for (i = 0; i < JP_STEPS; i++) {
@@ -665,6 +683,7 @@ static uint32_t pic_sig(uint32_t pg)
     case PG_ARP: h = mix(h, (uint32_t)(pic_bpm() * 4.0f)); break;
     case PG_SEQ:
         for (i = 0; i < JP_STEPS; i++) h = mix(h, (uint32_t)jp_seq[i] | (uint32_t)jp_seq2[i] << 8);
+        h = mix(h, phr_shown(&i) << 8 | i);
         h = mix(h, (uint32_t)jp_seq_rec | (uint32_t)(jp_seq_rec ? rec_pos : jp_seq_pos_shown) << 8);
         break;
     case PG_DRUMS: case PG_KIT:
